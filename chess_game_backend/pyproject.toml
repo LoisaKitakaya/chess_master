@@ -1,0 +1,62 @@
+[tool.poetry]
+name = "chess-game-backend"
+version = "0.2.0"
+description = "Modular monolith backend for Chess Master (FastAPI + python-socketio + PostgreSQL + Redis + Stockfish)"
+authors = ["Loisa Kitakaya"]
+readme = "README.md"
+package-mode = false
+
+[tool.poetry.dependencies]
+python = "^3.12"
+fastapi = "^0.115.0"
+uvicorn = { extras = ["standard"], version = "^0.34.0" }
+python-socketio = "^5.13.0"
+pydantic-settings = "^2.8.0"
+sqlalchemy = { extras = ["asyncio"], version = "^2.0.38" }
+asyncpg = "^0.30.0"
+alembic = "^1.15.0"
+redis = ">=5.2.0,<7.0.0"
+pyjwt = "^2.10.1"
+pwdlib = { extras = ["argon2"], version = "^0.2.1" }
+chess = "^1.11.2"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3.5"
+pytest-asyncio = "^0.25.3"
+httpx = "^0.28.1"
+aiosqlite = "^0.21.0"
+fakeredis = "^2.27.0"
+ruff = "^0.11.0"
+mypy = "^1.15.0"
+
+[build-system]
+requires = ["poetry-core>=1.9.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC"]
+ignore = ["B008"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+known-third-party = ["alembic"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+plugins = []
+
+[[tool.mypy.overrides]]
+module = ["socketio.*", "chess.*", "pwdlib.*", "fakeredis.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+pythonpath = ["."]
+testpaths = ["tests"]

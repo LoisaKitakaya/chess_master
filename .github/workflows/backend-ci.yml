@@ -1,0 +1,51 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "chess_game_backend/**"
+      - ".github/workflows/backend-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "chess_game_backend/**"
+      - ".github/workflows/backend-ci.yml"
+
+jobs:
+  lint-typecheck-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: chess_game_backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Stockfish & Poetry
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y stockfish
+          pip install --no-cache-dir poetry==2.1.1
+
+      - name: Install dependencies
+        run: poetry install --no-root --no-interaction
+
+      - name: Lint (Ruff)
+        run: poetry run ruff check .
+
+      - name: Static Type Check (Mypy strict)
+        run: poetry run mypy app
+
+      - name: Run Test Suite (Pytest)
+        run: poetry run pytest -v
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify production Docker image builds
+        run: docker build --target runtime -t chess-game-backend:ci ./chess_game_backend
