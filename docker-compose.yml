@@ -41,7 +41,7 @@ services:
       ENVIRONMENT: ${ENVIRONMENT:-development}
       DEBUG: ${DEBUG:-false}
       SECRET_KEY: ${SECRET_KEY:-dev-only-secret-key-please-override-in-production-32chars}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://${HOST_LAN_IP:-localhost}:3000,http://${HOST_LAN_IP:-localhost}:8081}
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-chess}:${POSTGRES_PASSWORD:-chess}@postgres:5432/${POSTGRES_DB:-chess_master}
       REDIS_URL: redis://redis:6379/0
       STOCKFISH_PATH: /usr/games/stockfish
@@ -49,18 +49,38 @@ services:
       - "8000:8000"
 
   frontend:
-    profiles: ["full"]
     build:
       context: ./chess_frontend
       dockerfile: Dockerfile
       args:
-        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
-        VITE_SOCKET_URL: ${VITE_SOCKET_URL:-http://localhost:8000}
+        VITE_API_URL: ${VITE_API_URL:-http://${HOST_LAN_IP:-localhost}:8000}
+        VITE_SOCKET_URL: ${VITE_SOCKET_URL:-http://${HOST_LAN_IP:-localhost}:8000}
     restart: unless-stopped
     depends_on:
       - backend
     ports:
       - "3000:8080"
+
+  mobile:
+    build:
+      context: ./chess_mobile
+      dockerfile: Dockerfile.dev
+    restart: unless-stopped
+    depends_on:
+      - backend
+    stdin_open: true
+    tty: true
+    environment:
+      REACT_NATIVE_PACKAGER_HOSTNAME: ${HOST_LAN_IP:-localhost}
+      EXPO_PUBLIC_API_URL: http://${HOST_LAN_IP:-localhost}:8000
+      EXPO_PUBLIC_SOCKET_URL: http://${HOST_LAN_IP:-localhost}:8000
+      EXPO_PUBLIC_WEB_URL: http://${HOST_LAN_IP:-localhost}:3000
+      EXPO_NO_TELEMETRY: "1"
+    volumes:
+      - ./chess_mobile/app:/app/app
+      - ./chess_mobile/src:/app/src
+    ports:
+      - "8081:8081"
 
 volumes:
   postgres_data:

@@ -9,35 +9,38 @@ chess_master/
 ├── docker-compose.yml        # Local PostgreSQL 16, Redis 7, Backend (+ optional Frontend profile)
 ├── docs/                     # System architecture & deployment guides (Railway+Vercel & VPS k3s+Traefik)
 ├── chess_game_backend/       # Poetry-managed FastAPI + Socket.IO + Stockfish backend (own README & docs/)
-└── chess_frontend/           # pnpm-managed SolidJS SPA (own README & docs/)
+├── chess_frontend/           # pnpm-managed SolidJS web SPA (own README & docs/)
+└── chess_mobile/             # pnpm-managed Expo / React Native mobile app (own README & docs/)
 ```
 
 ---
 
 ## Quick Start (Local Development)
 
-### Recommended Dev Mode (Docker Backend + Hot-Reload Frontend)
+### Start All Servers with Docker Compose (Backend + Web + Expo Mobile)
+
+To test on a **physical phone with Expo Go** on the same Wi-Fi network, pass your computer's LAN IP via `HOST_LAN_IP` (or save it in a root `.env` copied from `.env.example`):
 
 ```bash
-# 1. Start PostgreSQL, Redis, and FastAPI/Socket.IO/Stockfish backend (port 8000)
-docker compose up --build -d
+# Find your LAN IP and launch PostgreSQL, Redis, Backend (:8000), Web (:3000), and Expo Mobile (:8081)
+HOST_LAN_IP=$(hostname -I | awk '{print $1}') docker compose up --build -d
 
-# 2. Start SolidJS frontend dev server (port 3000)
-pnpm --dir chess_frontend install
+# Display the Expo QR code to scan with Expo Go on your phone
+docker compose logs -f mobile
+```
+
+- **Web App UI:** `http://localhost:3000` (or `http://<HOST_LAN_IP>:3000`)
+- **Backend API & Swagger Docs:** `http://localhost:8000/docs`
+- **Expo Metro (Phone QR):** `exp://<HOST_LAN_IP>:8081` (`docker compose logs -f mobile`)
+- **Health / Readiness:** `http://localhost:8000/health` and `http://localhost:8000/ready`
+
+### Optional: Native Hot-Reload Frontend Dev Server
+
+If you prefer running the SolidJS web dev server natively with Vite HMR:
+```bash
+docker compose up -d postgres redis backend
 pnpm --dir chess_frontend dev
 ```
-
-- **App UI:** http://localhost:3000
-- **Backend API & Swagger Docs:** http://localhost:8000/docs
-- **Health / Readiness:** http://localhost:8000/health and http://localhost:8000/ready
-
-### Full Containerized Mode (No Host Node or Python Needed)
-
-```bash
-docker compose --profile full up --build -d
-```
-
-Starts PostgreSQL, Redis, Backend (`:8000`), and the production Nginx Frontend (`:3000`).
 
 ---
 
@@ -50,4 +53,5 @@ Starts PostgreSQL, Redis, Backend (`:8000`), and the production Nginx Frontend (
 
 ### Subproject Documentation
 - **Backend:** [chess_game_backend/README.md](chess_game_backend/README.md) · [Architecture](chess_game_backend/docs/architecture.md) · [API & Socket.IO](chess_game_backend/docs/api-and-realtime.md) · [Chess Engine & Stockfish](chess_game_backend/docs/chess-engine-and-stockfish.md)
-- **Frontend:** [chess_frontend/README.md](chess_frontend/README.md) · [Architecture](chess_frontend/docs/architecture.md) · [Chess UI & State](chess_frontend/docs/chess-ui-and-state.md) · [Testing & Deployment](chess_frontend/docs/testing-and-deployment.md)
+- **Web Frontend:** [chess_frontend/README.md](chess_frontend/README.md) · [Architecture](chess_frontend/docs/architecture.md) · [Chess UI & State](chess_frontend/docs/chess-ui-and-state.md) · [Testing & Deployment](chess_frontend/docs/testing-and-deployment.md)
+- **Mobile Frontend (Expo):** [chess_mobile/README.md](chess_mobile/README.md) · [Architecture](chess_mobile/docs/architecture.md)

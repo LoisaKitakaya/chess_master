@@ -1,0 +1,22 @@
+# syntax=docker/dockerfile:1
+
+FROM node:24-alpine
+
+WORKDIR /app
+
+RUN npm install -g pnpm@12.21.0
+
+COPY .npmrc package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
+
+COPY app.json tsconfig.json ./
+COPY assets ./assets
+COPY app ./app
+COPY src ./src
+
+ENV EXPO_NO_TELEMETRY=1 \
+    CI=0
+
+EXPOSE 8081
+
+CMD ["npx", "expo", "start", "--host", "lan", "--port", "8081"]

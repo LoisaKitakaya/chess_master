@@ -4,10 +4,11 @@
 !.env.example
 !**/.env.example
 
-# Node / pnpm
+# Node / pnpm / Expo
 node_modules/
 dist/
 .pnpm-store/
+.expo/
 
 # Python / Poetry / caches
 .venv/

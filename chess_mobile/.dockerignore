@@ -1,0 +1,11 @@
+node_modules
+dist
+.expo
+.env
+.env.*
+!.env.example
+docs
+README.md
+AGENTS.md
+vitest.config.ts
+src/__tests__

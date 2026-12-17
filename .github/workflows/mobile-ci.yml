@@ -1,0 +1,44 @@
+name: Mobile CI (Expo)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "chess_mobile/**"
+      - ".github/workflows/mobile-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "chess_mobile/**"
+      - ".github/workflows/mobile-ci.yml"
+
+jobs:
+  typecheck-test-export:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: chess_mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.21.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "pnpm"
+          cache-dependency-path: chess_mobile/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: TypeScript strict check
+        run: pnpm typecheck
+
+      - name: Unit tests (Vitest)
+        run: pnpm test
+
+      - name: Verify Metro bundle export
+        run: pnpm export:web

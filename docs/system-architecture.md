@@ -6,16 +6,19 @@ Chess Master uses a **Modular Monolith + Static SPA** architecture designed for 
 
 ```mermaid
 flowchart TB
-    USER["Player Browser (Desktop / Mobile)"]
-    CDN["Static Edge / Nginx Container (chess_frontend)"]
+    WEB["Web Browser (chess_frontend — SolidJS SPA)"]
+    MOB["iOS / Android App (chess_mobile — Expo / React Native)"]
+    CDN["Static Edge / Nginx Container"]
     API["FastAPI + python-socketio ASGI (chess_game_backend)"]
     SF["Stockfish 17.1 Async UCI Pool"]
     REDIS["Redis 7 (Live State, Locks, Clocks, Presence, Matchmaking, Pub/Sub, Rate Limits)"]
     PG["PostgreSQL 16 (Users, Games + PGN, Elo Snapshots, Chat)"]
 
-    USER -->|"HTTPS Static SPA"| CDN
-    USER -->|"HTTPS REST /api/v1"| API
-    USER <-->|"WSS Socket.IO /socket.io"| API
+    WEB -->|"HTTPS Static SPA"| CDN
+    WEB -->|"HTTPS REST /api/v1"| API
+    WEB <-->|"WSS Socket.IO /socket.io"| API
+    MOB -->|"HTTPS REST /api/v1"| API
+    MOB <-->|"WSS Socket.IO /socket.io"| API
     API --> SF
     API --> REDIS
     API --> PG
